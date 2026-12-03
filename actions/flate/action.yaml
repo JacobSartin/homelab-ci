@@ -25,7 +25,7 @@ inputs:
     default: ${{ runner.temp }}/render
   flate-version:
     description: Flate release to install
-    default: 0.8.0
+    default: 0.8.1
 
 outputs:
   passed:
@@ -57,7 +57,7 @@ runs:
   using: composite
   steps:
     - name: Install Flate
-      uses: home-operations/flate/action@4e07f351352d235a335e5a1f0a088eab7ec40997 # v0.8.0
+      uses: home-operations/flate/action@da0b09e42e36df3e4b1f5ac5c611df444a7690b4 # v0.8.1
       with:
         version: ${{ inputs.flate-version }}
         base: ""
