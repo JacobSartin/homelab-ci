@@ -30,7 +30,7 @@ jobs:
         uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
         with:
           # Pin the CLI too: the action otherwise downloads the latest release.
-          version: 2026.11.14
+          version: 2026.11.15
           cache: true
           cache_key_prefix: homelab-ci-tools-v1
           tool_versions: |
