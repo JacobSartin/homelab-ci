@@ -28,7 +28,7 @@ runs:
       uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
       with:
         # Pin the CLI too: the action otherwise downloads the latest release.
-        version: 2026.12.11
+        version: 2026.12.12
         cache: true
         cache_key_prefix: homelab-ci-kubeconform-v1
         install_args: kubeconform@${{ inputs.kubeconform-version }}
