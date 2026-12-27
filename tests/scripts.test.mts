@@ -171,12 +171,12 @@ test('schema script substitutes placeholders and composes the skip list before v
     fs.writeFileSync(rendered, 'host: echo...PLACEHOLDER_BASE_DOMAIN..\nip: ${NAS_IP}\nother: ..PLACEHOLDER_SECRET..\nvar: ${UNKNOWN}\n');
     const report = path.join(dir, 'report.md');
     const { status } = run(validateScript, kubeconformStub, {
-      WORK: dir, RENDERED_FILE: rendered, REPORT_FILE: report, SCHEMA_LOCATION: 'https://schemas.example/{{.Group}}',
+      WORK: dir, RENDERED_FILE: rendered, REPORT_FILE: report, KUBERNETES_SCHEMAS: '/schemas', SCHEMA_LOCATION: 'https://schemas.example/{{.Group}}',
       SUBSTITUTIONS: 'BASE_DOMAIN=example.invalid\nNAS_IP=10.0.0.5\n', SKIP_KINDS: 'AutoscalingRunnerSet\ntuppr.home-operations.com/v1alpha1/TalosUpgrade,Foo',
     }, dir);
     assert.equal(status, 0);
     assert.equal(fs.readFileSync(path.join(dir, 'validated.yaml'), 'utf8'), 'host: echo.example.invalid\nip: 10.0.0.5\nother: placeholder\nvar: placeholder\n');
-    assert.equal(fs.readFileSync(path.join(dir, 'kubeconform-args.txt'), 'utf8'), 'skip=Secret,ConfigMap,AutoscalingRunnerSet,tuppr.home-operations.com/v1alpha1/TalosUpgrade,Foo\nschema=default\nschema=https://schemas.example/{{.Group}}\n');
+    assert.equal(fs.readFileSync(path.join(dir, 'kubeconform-args.txt'), 'utf8'), 'skip=Secret,ConfigMap,AutoscalingRunnerSet,tuppr.home-operations.com/v1alpha1/TalosUpgrade,Foo\nschema=/schemas\nschema=https://schemas.example/{{.Group}}\n');
     assert.match(fs.readFileSync(report, 'utf8'), /^✅ Kubeconform: 2 resources found in 1 file - Valid: 2/);
   });
 });
@@ -186,13 +186,13 @@ test('schema script reports invalid resources and rejects malformed substitution
     const rendered = path.join(dir, 'rendered.yaml');
     fs.writeFileSync(rendered, 'host: invalid-host\n');
     const report = path.join(dir, 'report.md');
-    const { status } = run(validateScript, kubeconformStub, { WORK: dir, RENDERED_FILE: rendered, REPORT_FILE: report, SCHEMA_LOCATION: 'x', SUBSTITUTIONS: '' }, dir);
+    const { status } = run(validateScript, kubeconformStub, { WORK: dir, RENDERED_FILE: rendered, REPORT_FILE: report, KUBERNETES_SCHEMAS: '/schemas', SCHEMA_LOCATION: 'x', SUBSTITUTIONS: '' }, dir);
     assert.equal(status, 1);
     const content = fs.readFileSync(report, 'utf8');
     assert.match(content, /^❌ Kubeconform: 2 resources found/);
     assert.match(content, /Ingress bad is invalid: hostname pattern/);
     assert.doesNotMatch(content, /rendered\.yaml - /);
-    const malformed = run(validateScript, kubeconformStub, { WORK: dir, RENDERED_FILE: rendered, REPORT_FILE: report, SCHEMA_LOCATION: 'x', SUBSTITUTIONS: 'bad name=1' }, dir);
+    const malformed = run(validateScript, kubeconformStub, { WORK: dir, RENDERED_FILE: rendered, REPORT_FILE: report, KUBERNETES_SCHEMAS: '/schemas', SCHEMA_LOCATION: 'x', SUBSTITUTIONS: 'bad name=1' }, dir);
     assert.notEqual(malformed.status, 0);
     assert.match(malformed.output, /Invalid substitution name/);
   });

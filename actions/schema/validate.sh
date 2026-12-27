@@ -7,6 +7,7 @@ set -euo pipefail
 
 : "${RENDERED_FILE:?RENDERED_FILE is required}"
 : "${REPORT_FILE:?REPORT_FILE is required}"
+: "${KUBERNETES_SCHEMAS:?KUBERNETES_SCHEMAS is required}"
 : "${SCHEMA_LOCATION:?SCHEMA_LOCATION is required}"
 
 work=$(mktemp -d)
@@ -42,7 +43,7 @@ kubeconform \
   -strict \
   -ignore-missing-schemas \
   -skip "$skip" \
-  -schema-location default \
+  -schema-location "$KUBERNETES_SCHEMAS" \
   -schema-location "$SCHEMA_LOCATION" \
   -summary \
   -output text \
